@@ -198,6 +198,51 @@ $$('.ba-slider').forEach(sl => {
   range.addEventListener('input', () => set(+range.value)); // keyboard ← →
 });
 
+/* ---------- Before & After gallery: skin-concern filter + "show more" ---------- */
+(function () {
+  const section = $('#results');
+  if (!section) return;
+  const grid = $('.ba-grid', section), more = $('.ba-more', section);
+  const filters = $$('.ba-filter', section), cards = grid ? $$('.ba', grid) : [];
+  if (!grid || !cards.length) return;
+  const narrow = matchMedia('(max-width: 860px)');
+  const LIMIT = 1;
+  let concern = 'all', expanded = false;
+
+  // One case is shown first so the section stays short; "see more" unfolds the rest of that concern.
+  function apply() {
+    const match = cards.filter(c => concern === 'all' || c.dataset.concern === concern);
+    const cap = expanded ? match.length : Math.min(LIMIT, match.length);
+    const rest = match.length - cap;
+    cards.forEach(c => {
+      const i = match.indexOf(c), visible = i > -1 && i < cap;
+      c.hidden = !visible;
+      if (visible) c.classList.add('in');
+    });
+    grid.classList.toggle('is-collapsed', cap === 1);
+    if (more) {
+      more.hidden = !(expanded || rest > 0);
+      more.setAttribute('aria-expanded', String(expanded));
+      const tpl = expanded ? more.dataset.lessLabel : more.dataset.moreLabel;
+      if (tpl) more.textContent = tpl.replace('{n}', String(rest));
+    }
+  }
+
+  filters.forEach(btn => btn.addEventListener('click', () => {
+    concern = btn.dataset.filter || 'all';
+    expanded = false;
+    filters.forEach(f => {
+      const on = f === btn;
+      f.classList.toggle('is-active', on);
+      f.setAttribute('aria-pressed', String(on));
+    });
+    apply();
+  }));
+  more && more.addEventListener('click', () => { expanded = !expanded; apply(); });
+  if (narrow.addEventListener) narrow.addEventListener('change', apply);
+  apply();
+})();
+
 /* ---------- Route video (YouTube embed): tap a step to jump; highlight the current step ---------- */
 const rv = $('#routeVideo'), rsteps = $$('#routeSteps li');
 if (rv && rsteps.length) {
