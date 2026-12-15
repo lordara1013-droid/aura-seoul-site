@@ -228,6 +228,7 @@ body{margin:0;background:#fbfaf6}
 .aura-content .price s{font-size: 18px; color: rgb(154, 163, 158);}
 .aura-content .price .off{margin-left: auto; align-self: center; background: var(--gold); color: rgb(255, 255, 255); font-size: 13px; font-weight: 700; letter-spacing: 0.04em; padding: 5px 10px;}
 .aura-content .price-note{font-size: 12px; color: rgb(139, 148, 143); margin-top: 6px;}
+.aura-content .price-local{font-size: 12px; font-weight: 600; color: var(--green-700); margin-top: 6px; letter-spacing: 0.01em;}
 .aura-content .prog .gift-box{margin-bottom: 18px;}
 .aura-content .curri{margin-bottom: 22px;}
 .aura-content .curri-h{display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; color: var(--green-500); margin-bottom: 10px;}
@@ -376,7 +377,38 @@ body{margin:0;background:#fbfaf6}
 .aura-content .languages a[aria-current="page"]{font-weight: 700;}
 .aura-content .languages a:focus-visible{outline: 2px solid var(--green-900); outline-offset: -2px;}
 .aura-content[lang="ja"]{word-break: normal; line-break: strict; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;}
+.aura-content[lang="zh-Hans"]{word-break: normal; line-break: strict; font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", var(--sans);}
+.aura-content[lang="zh-Hant"]{word-break: normal; line-break: strict; font-family: "PingFang TC", "Hiragino Sans TC", "Microsoft JhengHei", "Noto Sans TC", "Source Han Sans TC", var(--sans);}
+/* Five language links in the header: tighten them on narrow screens so nothing overlaps the logo. */
+@media (max-width: 860px){
+  .aura-content .header .wrap{gap: 8px;}
+  .aura-content .languages{font-size: 12px;}
+  .aura-content .languages a{padding-inline: 4px;}
+}
+@media (max-width: 480px){
+  .aura-content .languages a{padding-inline: 2px;}
+}
+@media (max-width: 335px){
+  .aura-content .languages{font-size: 11px;}
+  .aura-content .languages a{padding-inline: 1px;}
+}
 @media (min-width: 861px) and (max-width: 1060px){.aura-content .header .nav{gap: 16px;}}
+/* Five language links (plus nav and CTA) need a little more room on tablets and small laptops. */
+@media (min-width: 861px) and (max-width: 1150px){
+  .aura-content .header .nav{gap: 14px; font-size: 14px;}
+  .aura-content .languages{font-size: 12px;}
+  .aura-content .languages a{padding-inline: 5px;}
+  .aura-content .header-cta{padding: 0px 16px; white-space: nowrap;}
+}
+@media (min-width: 861px) and (max-width: 1010px){
+  .aura-content .header .nav{gap: 12px; font-size: 13px;}
+  .aura-content .languages{font-size: 11.5px;}
+  .aura-content .languages a{padding-inline: 4px;}
+  .aura-content .header-cta{padding: 0px 14px; font-size: 13px;}
+}
+@media (min-width: 861px) and (max-width: 910px){
+  .aura-content .header .nav{gap: 10px;}
+}
 @media (max-width:560px) {
   .aura-content .intro-banner .hero-actions {
     display:grid;
@@ -414,10 +446,10 @@ body{margin:0;background:#fbfaf6}
 }
 
 @media (max-height:700px) and (max-width:360px){
- .aura-content:is([lang="en"],[lang="ja"]) .intro-banner .hero-badge{padding:5px 10px;font-size:12px;letter-spacing:0}
- .aura-content:is([lang="en"],[lang="ja"]) .intro-banner .hero-title{font-size:29px;line-height:1.2}
- .aura-content:is([lang="en"],[lang="ja"]) .intro-banner .hero p{line-height:1.45}
- .aura-content:is([lang="en"],[lang="ja"]) .intro-banner .hero-actions .btn{height:46px;padding-inline:8px}
+ .aura-content:is([lang="en"],[lang="ja"],[lang="zh-Hans"],[lang="zh-Hant"]) .intro-banner .hero-badge{padding:5px 10px;font-size:12px;letter-spacing:0}
+ .aura-content:is([lang="en"],[lang="ja"],[lang="zh-Hans"],[lang="zh-Hant"]) .intro-banner .hero-title{font-size:29px;line-height:1.2}
+ .aura-content:is([lang="en"],[lang="ja"],[lang="zh-Hans"],[lang="zh-Hant"]) .intro-banner .hero p{line-height:1.45}
+ .aura-content:is([lang="en"],[lang="ja"],[lang="zh-Hans"],[lang="zh-Hant"]) .intro-banner .hero-actions .btn{height:46px;padding-inline:8px}
 }
 .banner-controls{display:none}
 .aura-content:has(> .intro-banner){--welcome-overlap:56px}
@@ -432,8 +464,9 @@ body{margin:0;background:#fbfaf6}
 .intro-banner .hero .wrap{text-align:center}
 .intro-banner .hero p{text-align:center;margin-inline:auto}
 .aura-content[lang="ja"] .intro-banner .hero p{max-width:36em;text-wrap:balance}
+.aura-content:is([lang="zh-Hans"],[lang="zh-Hant"]) .intro-banner .hero p{max-width:34em;text-wrap:balance}
 
-.aura-content:is([lang="en"],[lang="ja"]) :is(.lead,.desc,.note,.price-note,.benefit p,.benefit h4,.step p,.why p,.faq p,.h2,.product p,.date-note,.hero p){text-wrap:balance}
+.aura-content:is([lang="en"],[lang="ja"],[lang="zh-Hans"],[lang="zh-Hant"]) :is(.lead,.desc,.note,.price-note,.benefit p,.benefit h4,.step p,.why p,.faq p,.h2,.product p,.date-note,.hero p){text-wrap:balance}
 .aura-content .copy-phrase{display:inline-block;max-width:100%}
 .aura-content[lang="en"] .intro-banner .hero p{max-width:36em}
 

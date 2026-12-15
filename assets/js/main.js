@@ -1,5 +1,5 @@
 'use strict';
-/* AURA SEOUL · site behaviour (ko / en / ja)
+/* AURA SEOUL · site behaviour (ko / en / ja / zh-Hans / zh-Hant)
    - Strings for each language live in TEXT below. Edit them there.
    - Booking: Cal.com inline embed (1DAY / 3DAY tabs). The widget is loaded lazily when
      the booking section comes near the viewport, and if it cannot render, the page shows
@@ -11,7 +11,9 @@ const LANG = (root && root.getAttribute('lang')) || 'ko';
 const TEXT = {
   ko: { pause: '슬라이드 자동 전환 멈추기', play: '슬라이드 자동 전환 시작' },
   en: { pause: 'Pause slideshow', play: 'Play slideshow' },
-  ja: { pause: 'スライドショーを一時停止', play: 'スライドショーを再生' }
+  ja: { pause: 'スライドショーを一時停止', play: 'スライドショーを再生' },
+  'zh-Hans': { pause: '暂停幻灯片自动切换', play: '播放幻灯片自动切换' },
+  'zh-Hant': { pause: '暫停投影片自動切換', play: '播放投影片自動切換' }
 };
 const T = TEXT[LANG] || TEXT.ko;
 const $ = (s, r = document) => r.querySelector(s);
