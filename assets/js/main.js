@@ -1,51 +1,17 @@
 'use strict';
 /* AURA SEOUL · site behaviour (ko / en / ja)
    - Strings for each language live in TEXT below. Edit them there.
-   - Booking form: sent with Netlify Forms when the site is hosted on Netlify.
-     On any other host the request fails and the guest is asked to call instead —
-     the page never claims a booking was received unless the server accepted it. */
+   - Booking: Cal.com inline embed (1DAY / 3DAY tabs). The widget is loaded lazily when
+     the booking section comes near the viewport, and if it cannot render, the page shows
+     the direct Cal.com links and the phone number instead of an empty box. */
 
 const root = document.querySelector('.aura-content');
 const LANG = (root && root.getAttribute('lang')) || 'ko';
-const PHONE = '+82 10-4037-5989';
 
 const TEXT = {
-  ko: {
-    dateOne: '희망 날짜', dateStart: '첫 수업 희망일',
-    schedule3: s => `첫 수업 희망일 ${s} + 나머지 2일은 상담 때 결정`,
-    week: ['일','월','화','수','목','금','토'],
-    fmt: (d, w) => `${d.getMonth() + 1}/${d.getDate()}(${w})`,
-    needAgree: '개인정보 수집·이용에 동의해 주세요.',
-    needFields: '이름, 연락처, 희망 날짜를 확인해 주세요.',
-    sending: '보내는 중…',
-    done3: s => `3DAY · 첫 수업 희망일 ${s}로 접수되었습니다. 나머지 2일은 담당자가 확인 전화를 드릴 때 함께 정해요. 시간은 모두 한국 시간입니다.`,
-    failed: `지금은 온라인 접수를 보낼 수 없습니다. 전화(${PHONE})로 예약해 주세요.`,
-    pause: '슬라이드 자동 전환 멈추기', play: '슬라이드 자동 전환 시작'
-  },
-  en: {
-    dateOne: 'Preferred date', dateStart: 'First class date',
-    schedule3: s => `First class ${s} + other 2 days to be set on the call`,
-    week: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
-    fmt: (d, w) => `${w}, ${d.toLocaleString('en-US', { month: 'short' })} ${d.getDate()}`,
-    needAgree: 'Please agree to the collection and use of your details.',
-    needFields: 'Please check your name, phone number and preferred date.',
-    sending: 'Sending…',
-    done3: s => `Your three-day request (first class ${s}) has been received. Our team will call to confirm, and we’ll set your other two days together. All times are Korea time (KST).`,
-    failed: `We couldn’t send your request online right now. Please call us at ${PHONE} to book.`,
-    pause: 'Pause slideshow', play: 'Play slideshow'
-  },
-  ja: {
-    dateOne: 'ご希望日', dateStart: '初回のご希望日',
-    schedule3: s => `初回ご希望日 ${s} + 残り2日は電話で相談予定`,
-    week: ['日','月','火','水','木','金','土'],
-    fmt: (d, w) => `${d.getMonth() + 1}/${d.getDate()}(${w})`,
-    needAgree: '個人情報の収集・利用に同意してください。',
-    needFields: 'お名前・電話番号・ご希望日をご確認ください。',
-    sending: '送信中…',
-    done3: s => `3日間コース（初回ご希望日 ${s}）のご予約リクエストを受け付けました。残りの2日はスタッフからのご連絡の際に一緒に決めます。時間はすべて韓国時間（KST）です。`,
-    failed: `ただいまオンラインで送信できません。お電話（${PHONE}）でご予約ください。`,
-    pause: 'スライドショーを一時停止', play: 'スライドショーを再生'
-  }
+  ko: { pause: '슬라이드 자동 전환 멈추기', play: '슬라이드 자동 전환 시작' },
+  en: { pause: 'Pause slideshow', play: 'Play slideshow' },
+  ja: { pause: 'スライドショーを一時停止', play: 'スライドショーを再生' }
 };
 const T = TEXT[LANG] || TEXT.ko;
 const $ = (s, r = document) => r.querySelector(s);
@@ -61,7 +27,7 @@ function onScroll() {
 }
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-// Hide floating buttons while the booking form is on screen so they never cover it.
+// Hide floating buttons while the booking section is on screen so they never cover it.
 const reserve = $('#reserve');
 if (reserve && 'IntersectionObserver' in window) {
   new IntersectionObserver(([e]) => {
@@ -107,76 +73,88 @@ if (banner) {
   show(0); setPaused(paused);
 }
 
-/* ---------- Class buttons pre-select the class in the form ---------- */
-$$('[data-program]').forEach(b => b.addEventListener('click', () => {
-  const r = $(`input[name=program][value="${b.dataset.program}"]`);
-  if (r) { r.checked = true; updateDates(); }
-}));
+/* ---------- Booking: Cal.com inline embed with class tabs ---------- */
+const book = $('#book');
+if (book) {
+  const CAL_SRC = 'https://app.cal.com/embed/embed.js';
+  const tabs = $$('.book-tabs [role=tab]', book);
+  const panels = $$('.cal-panel', book);
+  const fallback = $('.cal-fallback', book);
+  const started = {};
+  let calPromise = null;
 
-/* ---------- Dates (3-day class = first class date; the other two days are set on the call) ---------- */
-const dateInput = $('#date'), datesBox = $('#dates'), dateLabel = $('#dateLabel');
-const seoulToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-if (dateInput) dateInput.min = seoulToday;
-const is3 = () => { const p = $('#p2'); return !!(p && p.checked); };
-const fmt = d => T.fmt(d, T.week[d.getDay()]);
-function firstDay() {
-  if (!dateInput || !dateInput.value) return null;
-  const [y, m, d] = dateInput.value.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-function updateDates() {
-  if (!dateInput) return;
-  if (dateLabel) dateLabel.textContent = is3() ? T.dateStart : T.dateOne;
-  datesBox && datesBox.classList.toggle('show', is3());
-}
-$$('input[name=program]').forEach(r => r.addEventListener('change', updateDates));
-dateInput && dateInput.addEventListener('change', updateDates);
-updateDates();
+  function showFallback() { if (fallback) fallback.hidden = false; }
 
-/* ---------- Phone: auto-hyphen for Korean mobile numbers only ---------- */
-const phone = $('#phone');
-phone && phone.addEventListener('input', () => {
-  if (!/^0/.test(phone.value)) return;
-  const v = phone.value.replace(/\D/g, '').slice(0, 11);
-  phone.value = v.length < 4 ? v : v.length < 8 ? v.replace(/(\d{3})(\d+)/, '$1-$2') : v.replace(/(\d{3})(\d{3,4})(\d{4})/, '$1-$2-$3');
-});
+  function loadCal() {
+    if (calPromise) return calPromise;
+    calPromise = new Promise((resolve, reject) => {
+      if (window.Cal && window.Cal.loaded) return resolve(window.Cal);
+      const script = document.createElement('script');
+      script.src = CAL_SRC;
+      script.async = true;
+      script.onload = () => {
+        if (!window.Cal) return reject(new Error('Cal not available'));
+        window.Cal('init', { origin: 'https://cal.com' });
+        resolve(window.Cal);
+      };
+      script.onerror = () => reject(new Error('Cal script failed'));
+      document.head.appendChild(script);
+    });
+    return calPromise;
+  }
 
-/* ---------- Booking form ---------- */
-const form = $('#reserveForm');
-if (form) {
-  const status = document.createElement('p');
-  status.className = 'form-status'; status.setAttribute('role', 'alert');
-  status.style.cssText = 'margin-top:12px;font-size:14px;color:#c0563b';
-  form.appendChild(status);
+  function startPanel(panel) {
+    if (!panel || started[panel.id]) return;
+    started[panel.id] = true;
+    loadCal().then(() => {
+      window.Cal('inline', {
+        elementOrSelector: '#' + panel.id,
+        calLink: panel.getAttribute('data-cal-link'),
+        layout: 'month_view',
+        config: { theme: 'light', layout: 'month_view' }
+      });
+      const loading = $('.cal-load', panel);
+      if (loading) setTimeout(() => loading.remove(), 2500);
+      setTimeout(() => { if (!panel.querySelector('iframe')) showFallback(); }, 15000);
+    }).catch(() => { started[panel.id] = false; showFallback(); });
+  }
 
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    status.textContent = '';
-    const f = form.elements;
-    let ok = true;
-    [f.namedItem('name'), f.namedItem('phone'), f.namedItem('date')].forEach(i => { const bad = !i.value.trim(); i.style.borderColor = bad ? '#c0563b' : ''; if (bad) ok = false; });
-    if (f.namedItem('phone').value.replace(/\D/g, '').length < 9) { f.namedItem('phone').style.borderColor = '#c0563b'; ok = false; }
-    if (!f.namedItem('agree').checked) { status.textContent = T.needAgree; return; }
-    if (!ok) { status.textContent = T.needFields; return; }
+  function selectTab(name) {
+    tabs.forEach(t => {
+      const on = t.id === 'tab-' + name.toLowerCase();
+      t.setAttribute('aria-selected', String(on));
+      t.setAttribute('tabindex', on ? '0' : '-1');
+    });
+    panels.forEach(p => {
+      const on = p.id === 'panel-' + name.toLowerCase();
+      p.hidden = !on;
+      p.classList.toggle('is-active', on);
+      if (on) startPanel(p);
+    });
+  }
 
-    const ds = firstDay();
-    const schedule = ds ? (is3() ? T.schedule3(fmt(ds)) : fmt(ds)) : '';
-    const sf = $('#scheduleField'); if (sf) sf.value = schedule;
-
-    const btn = form.querySelector('[type=submit]'); const label = btn.textContent;
-    btn.disabled = true; btn.textContent = T.sending;
-    try {
-      const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(form)).toString() });
-      if (!res.ok) throw new Error(res.status);
-      if (is3() && ds) $('#doneText').textContent = T.done3(fmt(ds));
-      form.style.display = 'none';
-      $('#formDone').style.display = 'block';
-    } catch (err) {
-      status.textContent = T.failed;
-    } finally {
-      btn.disabled = false; btn.textContent = label;
-    }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => selectTab(tab.id === 'tab-3day' ? '3DAY' : '1DAY'));
+    tab.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus();
+      next.click();
+    });
   });
+
+  // "Book this class" buttons on the class cards open the matching tab.
+  $$('[data-program]').forEach(b => b.addEventListener('click', () => selectTab(b.dataset.program)));
+
+  // Load the calendar only when the section is near the viewport.
+  const startDefault = () => startPanel($('.cal-panel.is-active', book));
+  if ('IntersectionObserver' in window) {
+    const spy = new IntersectionObserver((es, obs) => {
+      if (es.some(e => e.isIntersecting)) { startDefault(); obs.disconnect(); }
+    }, { rootMargin: '400px 0px' });
+    spy.observe(book);
+  } else startDefault();
 }
 
 /* ---------- Before & After sliders: drag, swipe, click ---------- */

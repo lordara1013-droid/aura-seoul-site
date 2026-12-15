@@ -8,65 +8,66 @@
 | `/` 한국어 | `index.html` |
 | `/en/` 영어 | `en/index.html` |
 | `/ja/` 일본어 | `ja/index.html` |
+| `/terms.html` 이용약관 | `terms.html` |
+| `/privacy.html` 개인정보처리방침 | `privacy.html` |
 
 ```
 assets/
-  css/style.css   디자인 전체 (세 언어 공통)
-  js/main.js      동작: 첫 화면 슬라이드, 예약 폼, 비포·애프터 비교, 오시는 길 영상 구간 이동
+  css/style.css   디자인 전체 (모든 페이지 공통)
+  js/main.js      동작: 첫 화면 슬라이드, Cal.com 예약 탭, 비포·애프터 비교, 오시는 길 영상
   img/            사진 (파일명으로 용도 구분)
 ```
 
 ---
 
-## 1. 사이트 올리기 (Netlify, 처음 한 번)
+## 1. 올리기 (GitHub Pages)
 
-예약 신청 폼을 별도 서버 없이 받기 위해 **Netlify**를 권장합니다.
+`lordara1013-droid/aura-seoul-site` 저장소의 **main** 브랜치에서 GitHub Pages로 배포됩니다.
+`main`에 파일이 올라가면 1~2분 뒤 자동으로 다시 배포됩니다.
 
-1. https://app.netlify.com 에서 **GitHub 계정으로 가입**합니다.
-2. **Add new site → Import an existing project → GitHub** 를 선택하고 이 저장소를 고릅니다.
-3. 설정은 다음처럼 비워 두거나 입력합니다.
-   - Build command: **(비움)**
-   - Publish directory: **`.`** (점 하나)
-4. **Deploy** 를 누르면 `xxxx.netlify.app` 주소가 생깁니다.
-5. 도메인을 연결하려면 **Domain management → Add a domain** 에서 안내를 따릅니다.
+- 배포 주소: https://lordara1013-droid.github.io/aura-seoul-site/
+- 저장소 → **Settings → Pages** 에서 브랜치가 `main`, 폴더가 `/ (root)` 인지 확인합니다.
+- 잘못 고쳤을 때는 GitHub 커밋 기록에서 이전 커밋으로 되돌리면(Revert) 다시 배포됩니다.
 
-이후에는 GitHub의 파일이 바뀔 때마다 **자동으로 다시 배포**됩니다.
-잘못 고쳤을 때는 Netlify의 **Deploys** 목록에서 이전 배포를 골라 **Publish deploy** 하면 바로 되돌아갑니다.
+## 2. 예약·결제 (Cal.com)
 
-## 2. 예약 신청 받기
-
-- 사이트 하단 "예약 신청" 폼은 Netlify에 올리면 자동으로 접수됩니다.
-- 접수 내역: Netlify 사이트 → **Forms → booking**
-- 새 신청을 이메일로 받기: **Site configuration → Notifications → Emails and webhooks → Form submission notifications → Add notification** 에서 받을 이메일을 등록하세요.
-- 접수 항목: 이름, 연락처, 클래스(1DAY/3DAY), 희망 날짜, 3DAY 일정(연속 3일), 희망 시간대, 요청 사항, 언어(ko/en/ja), 동의 여부
-- 개인정보: 폼 문구대로 **상담이 끝나면 접수 내역을 삭제**해 주세요(Forms 화면에서 삭제).
-- Netlify가 아닌 곳에 올리면 폼이 접수되지 않고, 손님에게 "전화로 예약해 주세요" 안내가 나옵니다. 접수되지 않았는데 "접수 완료"로 보이는 일은 없습니다.
-
-> Netlify 메뉴 이름은 화면 개편에 따라 조금 다를 수 있습니다.
-
-> Cal.com 예약·결제를 연결하면 이 폼을 Cal.com 예약 화면으로 바꿀 수 있습니다. 연결 작업은 Brand7이 진행합니다.
+- 예약 화면은 Cal.com 인라인 위젯입니다. `#reserve` 안의 `1DAY` 탭은 `cal.com/auraseoul/aura-1day`,
+  `3DAY` 탭은 `cal.com/auraseoul/aura-3day` 를 불러옵니다.
+- 클래스 카드의 "예약하기" 버튼(`data-program`)을 누르면 해당 탭이 선택된 채 예약 화면으로 이동합니다.
+- 위젯이 뜨지 않으면 예약 화면 아래에 Cal.com 직접 링크와 전화번호(010-4037-5989)가 대신 나옵니다.
+- **결제는 Cal.com 안의 Stripe 앱이 처리합니다.** Cal.com 이벤트(`aura-1day` $20 / `aura-3day` $30)에
+  Stripe 결제가 연결되어 있어야 참가비가 청구됩니다. 연결 여부는 Cal.com에서 확인하세요.
+- 예약 확정·변경·취소 안내 메일은 Cal.com이 손님에게 보냅니다.
+- 3DAY는 첫 수업일만 예약되고, 나머지 2일(첫 수업일부터 2주 안)은 확인 전화로 정합니다.
 
 ## 3. 내용 고치기
 
 AI 도구로 고치실 때는 이 저장소를 열고 원하는 내용을 말하면 됩니다. 함께 지켜 주세요.
 
 - **세 언어를 함께 고치기**: 가격·선물·주소·전화번호처럼 사실이 바뀌면 `index.html`, `en/index.html`, `ja/index.html` 세 파일을 모두 고쳐야 합니다.
-- **디자인**은 `assets/css/style.css` 한 곳만 고치면 세 언어에 모두 반영됩니다.
-- **화면에 나오는 동작 문구**(날짜 안내, 오류 메시지 등)는 `assets/js/main.js` 위쪽 `TEXT` 에 언어별로 있습니다.
+- **디자인**은 `assets/css/style.css` 한 곳만 고치면 모든 페이지에 반영됩니다.
 - **사진 교체**는 `assets/img/` 에 같은 이름으로 덮어쓰면 됩니다.
-- **예약 폼의 `name="booking"`, `data-netlify`, 숨은 입력칸은 지우지 마세요.** 지우면 접수가 멈춥니다.
+- **파일 경로는 상대 경로**입니다(`assets/...`, `en/`·`ja/` 페이지에서는 `../assets/...`). 맨 앞에 `/` 를 붙이면 Pages 주소에서 깨집니다.
+- **Cal.com 위젯의 `data-cal-link`, 탭 버튼(`#tab-1day`·`#tab-3day`), `.cal-fallback` 은 지우지 마세요.** 지우면 예약 화면이 뜨지 않습니다.
+- 오시는 길 영상은 유튜브 비공개(unlisted) 영상을 `index.html`/`en`/`ja` 의 `#routeVideo` iframe에 넣어 두었습니다. 영상을 바꾸면 iframe 주소의 영상 ID를 바꿉니다.
 
 AI 도구용 작업 규칙은 `AGENTS.md` 에 정리해 두었습니다.
 
-## 4. 공개 전에 채워야 할 것
+## 4. 공개 전에 남은 것
 
-- [ ] 푸터 **대표자명·사업자등록번호**(현재 `000` 표시)
-- [ ] **이용약관·개인정보처리방침** 링크(현재 `#`)
-- [ ] **고객 후기** 3개(현재 "샘플" 문구와 별점) — 실제 후기로 바꾸거나 영역을 빼 주세요
+- [x] 푸터 대표자·운영 법인 정보 (Riman TheAlice LLC / 안도겸)
+- [x] 이용약관·개인정보처리방침 페이지 연결
+- [x] Cal.com 예약 인라인 연동 (1DAY / 3DAY)
+- [ ] **고객 후기** 3개(현재 "샘플" 문구와 별점) — 실제 후기로 바꾸거나 영역을 빼기
 - [ ] **비포·애프터 사진**의 게시 동의 확인
-- [ ] 1DAY $20 / 3DAY $30 가격과 할인 표기, 취소·변경 규정 최종 확인
+- [ ] ⚠️ **Stripe 결제가 Cal.com에 연결되기 전에는 이 사이트 링크를 손님에게 공유하지 마세요.** 지금은 결제 단계 없이 예약이 확정됩니다.
+- [ ] Cal.com 이벤트에 **Stripe 결제 연결·금액 확인**, 장소를 `Cal Video` → 체험장 주소로 변경, 전화번호 질문 추가
 - [ ] 영어·일본어 문구의 원어민 검수
-- [ ] **검색 노출 차단 해제**: 지금은 링크를 아는 사람만 보도록 검색엔진 노출을 막아 두었습니다. 정식 공개 때 세 HTML 파일의 `<meta name="robots" ...>` 줄과 `_headers` 파일을 지우고, Netlify **Project configuration → General → Project name** 에서 주소를 원하는 이름으로 바꾸세요.
+- [ ] **검색 노출 차단 해제**: 지금은 링크를 아는 사람만 보도록 검색엔진 노출을 막아 두었습니다. 정식 공개 때
+      `index.html`·`en/index.html`·`ja/index.html`·`terms.html`·`privacy.html` 의 `<meta name="robots" ...>` 줄과
+      `_headers` 파일을 지웁니다. (`_headers` 는 Netlify 전용 파일이라 GitHub Pages에서는 동작하지 않습니다.)
+- [ ] `theauraseoul.com` 연결: 저장소 → Settings → Pages → Custom domain 에 도메인을 넣고,
+      Porkbun DNS를 GitHub Pages 주소로 바꿉니다.
 
 ## 5. 내 컴퓨터에서 미리 보기
 
@@ -74,8 +75,9 @@ AI 도구용 작업 규칙은 `AGENTS.md` 에 정리해 두었습니다.
 python3 -m http.server 8000
 ```
 
-브라우저에서 http://localhost:8000 을 엽니다. 이 방식에서는 예약 폼 접수가 동작하지 않으며, Netlify에 올리면 정상 동작합니다.
+브라우저에서 http://localhost:8000 을 엽니다. Cal.com 위젯과 유튜브 영상은 인터넷이 연결되어 있으면 미리보기에서도 뜹니다.
 
 ---
 
-원본: Framer 사이트(https://streamlined-building-192790.framer.app)의 3개 언어 화면을 2026년 12월 3일에 HTML로 옮겼습니다. 사진은 같은 사이트에서 사용하던 파일입니다. 오시는 길 영상은 Brand7 유튜브 채널에 일부 공개로 올려 삽입했습니다(한국어 OUMb00SQ2S4, 영어 he4O_uTxkeo, 일본어 li9FEA-f8ew). 영상을 바꾸려면 세 HTML 파일의 `routeVideo` 주소 속 영상 ID를 바꾸세요.
+원본: Framer 사이트(https://streamlined-building-192790.framer.app)의 3개 언어 화면을 2026년 12월 3일에 HTML로 옮겼습니다.
+2026년 12월 16일: Cal.com 예약·결제 인라인 연동, 푸터 법인 정보, 이용약관·개인정보처리방침 페이지 추가, GitHub Pages 배포.
