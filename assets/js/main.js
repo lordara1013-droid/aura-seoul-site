@@ -74,49 +74,68 @@ if (banner) {
 }
 
 /* ---------- Booking: Cal.com inline embed with class tabs ---------- */
+/* Loader is Cal.com's official embed snippet: it defines window.Cal as a queue and pulls
+   https://app.cal.com/embed/embed.js once. Each class has its own namespace so both
+   widgets can live on one page. */
+(function (C, A, L) {
+  const p = function (a, ar) { a.q.push(ar); };
+  const d = C.document;
+  C.Cal = C.Cal || function () {
+    const cal = C.Cal, ar = arguments;
+    if (!cal.loaded) {
+      cal.ns = {};
+      cal.q = cal.q || [];
+      d.head.appendChild(d.createElement('script')).src = A;
+      cal.loaded = true;
+    }
+    if (ar[0] === L) {
+      const api = function () { p(api, arguments); };
+      const namespace = ar[1];
+      api.q = api.q || [];
+      if (typeof namespace === 'string') {
+        cal.ns[namespace] = cal.ns[namespace] || api;
+        p(cal.ns[namespace], ar);
+        p(cal, ['initNamespace', namespace]);
+      } else p(cal, ar);
+      return;
+    }
+    p(cal, ar);
+  };
+})(window, 'https://app.cal.com/embed/embed.js', 'init');
+
 const book = $('#book');
 if (book) {
-  const CAL_SRC = 'https://app.cal.com/embed/embed.js';
+  const NAMESPACE = { 'panel-1day': 'aura-1day', 'panel-3day': 'aura-3day' };
   const tabs = $$('.book-tabs [role=tab]', book);
   const panels = $$('.cal-panel', book);
   const fallback = $('.cal-fallback', book);
   const started = {};
-  let calPromise = null;
 
   function showFallback() { if (fallback) fallback.hidden = false; }
 
-  function loadCal() {
-    if (calPromise) return calPromise;
-    calPromise = new Promise((resolve, reject) => {
-      if (window.Cal && window.Cal.loaded) return resolve(window.Cal);
-      const script = document.createElement('script');
-      script.src = CAL_SRC;
-      script.async = true;
-      script.onload = () => {
-        if (!window.Cal) return reject(new Error('Cal not available'));
-        window.Cal('init', { origin: 'https://cal.com' });
-        resolve(window.Cal);
-      };
-      script.onerror = () => reject(new Error('Cal script failed'));
-      document.head.appendChild(script);
-    });
-    return calPromise;
-  }
-
   function startPanel(panel) {
     if (!panel || started[panel.id]) return;
+    const ns = NAMESPACE[panel.id];
+    if (!ns || !window.Cal) { showFallback(); return; }
     started[panel.id] = true;
-    loadCal().then(() => {
-      window.Cal('inline', {
+    try {
+      window.Cal('init', ns, { origin: 'https://app.cal.com' });
+      window.Cal.ns[ns]('inline', {
         elementOrSelector: '#' + panel.id,
-        calLink: panel.getAttribute('data-cal-link'),
-        layout: 'month_view',
-        config: { theme: 'light', layout: 'month_view' }
+        config: { layout: 'month_view', useSlotsViewOnSmallScreen: 'true' },
+        calLink: panel.getAttribute('data-cal-link')
       });
-      const loading = $('.cal-load', panel);
-      if (loading) setTimeout(() => loading.remove(), 2500);
-      setTimeout(() => { if (!panel.querySelector('iframe')) showFallback(); }, 15000);
-    }).catch(() => { started[panel.id] = false; showFallback(); });
+      window.Cal.ns[ns]('ui', {
+        hideEventTypeDetails: false,
+        layout: 'month_view',
+        cssVarsPerTheme: { light: { 'cal-brand': '#173427' } }
+      });
+    } catch (err) { started[panel.id] = false; showFallback(); return; }
+
+    const loading = $('.cal-load', panel);
+    if (loading) setTimeout(() => loading.remove(), 3000);
+    // If the widget never renders, offer the direct links and the phone number.
+    setTimeout(() => { if (!panel.querySelector('iframe')) showFallback(); }, 15000);
   }
 
   function selectTab(name) {
