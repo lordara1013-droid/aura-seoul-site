@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="AURA SEOUL">
+  <g fill="none">
+    <circle cx="160" cy="160" r="138.67" stroke="#B8955A" stroke-width="8"/>
+    <circle cx="160" cy="160" r="118.4" stroke="#D4B886" stroke-width="4"/>
+    <path d="M160 69.33 C160 104.74 215.26 160 250.67 160 C215.26 160 160 215.26 160 250.67 C160 215.26 104.74 160 69.33 160 C104.74 160 160 104.74 160 69.33 Z" stroke="#B8955A" stroke-width="6.93" stroke-linejoin="round"/>
+  </g>
+  <circle cx="160" cy="160" r="11.2" fill="#B8955A"/>
+</svg>
