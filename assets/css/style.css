@@ -259,7 +259,7 @@ body{margin:0;background:#fbfaf6}
 .aura-content .ba-tag.r{left: calc(var(--pos) + 34px);}
 .aura-content .ba-range{position: absolute; inset: 0px; width: 100%; height: 100%; opacity: 0; margin: 0px; cursor: ew-resize; pointer-events: none;}
 .aura-content .ba-slider:has(.ba-range:focus-visible) .ba-knob{outline: 2px solid var(--gold); outline-offset: 2px;}
-.aura-content .ba-before::after{content: ""; position: absolute; inset: 0px; background: rgba(255, 255, 255, 0.28); backdrop-filter: blur(6px); transition: opacity 0.4s;}
+.aura-content .ba-before::after{content: ""; position: absolute; inset: 0px; background: rgba(255, 255, 255, 0.10); backdrop-filter: blur(1.5px); transition: opacity 0.4s;}
 .aura-content .ba-hint{position: absolute; left: 50%; top: calc(50% + 46px); transform: translateX(-50%); color: rgb(255, 255, 255); font-size: 12px; letter-spacing: 0.06em; text-shadow: rgba(0, 0, 0, 0.4) 0px 1px 4px; white-space: nowrap; pointer-events: none; transition: opacity 0.4s;}
 .aura-content .ba-slider.touched .ba-before::after, .aura-content .ba-slider.touched .ba-hint{opacity: 0;}
 .aura-content .date-hint{margin-top: 28px; text-align: center; font-size: 15px; color: rgba(255, 255, 255, 0.75);}
